@@ -31,6 +31,8 @@ const L=[];
 OPEN.slice().forEach(o=>{const [nm,plan,nt,...alt]=V[o[0]];
  L.push({k:o[0],g:o[0],v:nm,c:o[1],m:o[2],d:o[3],plan,nt});
  alt.forEach(a=>L.push({k:o[0]+": "+a[0],g:o[0],v:a[0],c:o[1],m:a[1],d:o[3],plan:a[2],nt:a[3]}))});
+MAIS.forEach(([g,v,c,m,p])=>L.push({k:g+": "+v,g,v,c:c=="B"?"Brancas":"Pretas",m,d:"",plan:p,nt:""}));
+window.LINHAS=L;
 OPEN.length=0;L.forEach(l=>OPEN.push([l.k,l.c,l.m,l.d]));
 
 const DAY=864e5,GAP=[1,3,7,14,30];
@@ -39,21 +41,26 @@ const tag=l=>{const r=(pzS().rv||{})[l.k];return !r?"Nova":due(l)?"Revisar hoje"
 document.head.insertAdjacentHTML("beforeend",`<style>.opg{margin:14px 0}.opg h3{margin:0 0 6px}.opg a{display:flex;justify-content:space-between;gap:8px;padding:12px;margin:4px 0;background:var(--panel);border-radius:8px;color:var(--text);text-decoration:none}.opg a span{color:var(--mut)}.opg a.due span{color:#ffd166}
 .ops{display:flex;gap:6px;margin:8px 0}.ops button{flex:1}.ops .on{outline:2px solid var(--green)}.tbw{position:relative}.opar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}</style>`);
 
-window.tOpenList=function(){const d=L.findIndex(due);
- tShow(`<h1>Aberturas</h1><p class="mut">Assista à linha, repita com a seta e depois faça de memória. O que você aprende volta para revisão.</p>${d<0?"":`<a class="btn" href="#train-open-${d}">Revisar ${L.filter(due).length} linha(s) de hoje</a>`}`+
- [...new Set(L.map(l=>l.g))].map(g=>`<div class="opg"><h3>${g}</h3>${L.map((l,i)=>l.g!=g?"":`<a class="${due(l)?"due":""}" href="#train-open-${i}">${l.v}<span>${tag(l)}</span></a>`).join("")}</div>`).join("")+
- `<p><a class="btn sec sm" href="#train">← Treinar</a></p>`,"openlist")};
+window.tOpenList=function(){TO=null;const d=L.findIndex(due),rv=pzS().rv||{},ok=L.filter(l=>rv[l.k]&&rv[l.k].lv>0).length;
+ tShow(`<h1>Aberturas</h1><p class="mut">${ok} de ${L.length} linhas dominadas</p><progress max="${L.length}" value="${ok}" style="width:100%"></progress>
+ <div class="ops" style="flex-wrap:wrap"><button class="btn sm" data-m="exp">🧭 Explorador</button><button class="btn sm" data-m="duel:B">⚔️ Duelo (brancas)</button><button class="btn sm" data-m="duel:P">⚔️ Duelo (pretas)</button><button class="btn sm" data-m="quiz">❓ Adivinhe</button></div>
+ ${d<0?"":`<a class="btn" href="#train-open-${d}">Revisar ${L.filter(due).length} linha(s) de hoje</a>`}<input id="opq" placeholder="Buscar: siciliana, armadilhas, pretas…" style="width:100%;padding:10px;margin:8px 0"><div id="opl">`+
+ [...new Set(L.map(l=>l.g))].map(g=>`<div class="opg"><h3>${g}</h3>${L.map((l,i)=>l.g!=g?"":`<a data-f="${(g+" "+l.v+" "+l.c).toLowerCase()}" class="${due(l)?"due":""}" href="#train-open-${i}">${l.v} · ${l.c}<span>${tag(l)}</span></a>`).join("")}</div>`).join("")+
+ `</div><p><a class="btn sec sm" href="#train">← Treinar</a></p>`,"openlist");
+ document.querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>tModo(...e.dataset.m.split(":")));
+ $("opq").oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll(".opg[class] a[data-f]").forEach(a=>a.style.display=a.dataset.f.includes(q)?"":"none");document.querySelectorAll("#opl .opg").forEach(g=>g.style.display=[...g.querySelectorAll("a")].some(a=>a.style.display!="none")?"":"none")}};
 
 const start=()=>fenS("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
 window.tOpen=function(n){const l=L[n];if(!l)return tOpenList();
  const mv=l.m.split(" "),me=l.c=="Brancas"?"w":"b",notes={};l.nt.split("|").forEach(x=>{const[i,...t]=x.split(":");notes[i]=t.join(":")});
- tShow(tFrame(`<h2>${l.g}</h2><p class="mut">${l.v}, com as ${l.c.toLowerCase()}. ${l.d}</p><p><b>Plano:</b> ${l.plan}</p>
+ tShow(tFrame(`<h2>${l.g}</h2><p class="mut">${l.v}, com as ${l.c.toLowerCase()}. ${l.d||""}</p><p><b>Plano:</b> ${l.plan}</p>
  <div class="ops"><button class="btn sec sm" data-s="0">1. Assistir</button><button class="btn sec sm" data-s="1">2. Com guia</button><button class="btn sec sm" data-s="2">3. Memória</button></div>
- <div class="ppm" id="tom" aria-live="polite"></div><div class="mvl" id="tml"></div><div class="ppa" id="opc"></div><p><a href="#train-open">Todas as linhas</a></p>`,"open"));
+ <div class="ppm" id="tom" aria-live="polite"></div><div class="mvl" id="tml"></div><div class="ppa" id="opc"></div><p><button class="btn sec sm" data-a="list">Todas as linhas</button></p>`,"open"));
  let t,stage;
  const alive=x=>TO===x;
  const say=(s,c)=>{$("tom").textContent=s;$("tom").className="ppm "+(c||"")};
- const why=k=>notes[k]||"";
+ const why=k=>notes[k]||auto_(mv[k]||"");
+ const auto_=t=>!t?"":t.endsWith("#")?"Xeque-mate!":t.startsWith("O-O")?"Roque: rei seguro e torre ativa.":t.endsWith("+")?"Xeque, com ganho de tempo.":t.includes("x")?"Captura: veja quem recaptura.":/^[NB]/.test(t)?"Desenvolve uma peça.":/^[a-h][45]$/.test(t)?"Ganha espaço e disputa o centro.":"";
  function draw(){const s=t.s,m=t.k<mv.length?sanMove(s,mv[t.k]):null,show=m&&((stage==1&&s.t==me)||t.hint>1),c={};
   if(m&&t.hint==1)c[m.from]="hnt";
   tDraw($("tb"),s,{flip:me=="b",sel:t.sel,lm:t.lm,cls:c});
@@ -64,7 +71,7 @@ window.tOpen=function(n){const l=L[n];if(!l)return tOpenList();
  function play(m){const ns=apply(t.s,m,"q");t.hist.push(san(t.s,m,"q",ns));snd(t.s.b[m.to]?"cap":"move");t.s=ns;t.lm=[m.from,m.to];t.k++;t.sel=null;t.hint=0}
  function step(){play(sanMove(t.s,mv[t.k]));draw();say(`${t.hist[t.k-1]}. ${why(t.k-1)}`)}
  function goto(k){t.s=start();t.k=0;t.hist=[];t.lm=null;while(t.k<k)play(sanMove(t.s,mv[t.k]));draw();say(k?`${t.hist[k-1]}. ${why(k-1)}`:"Veja como a linha se desenvolve.")}
- function auto(){const x=t;clearTimeout(x.tm);if(!x.on)return;x.tm=setTimeout(()=>{if(!alive(x)||!x.on)return;if(x.k<mv.length){step();auto()}else{x.on=0;say("Agora repita: toque em “2. Com guia”.","ok");ctl()}},why(x.k-1)?3200:1300)}
+ function auto(){const x=t;clearTimeout(x.tm);if(!x.on)return;x.tm=setTimeout(()=>{if(!alive(x)||!x.on)return;if(x.k<mv.length){step();auto()}else{x.on=0;say("Agora repita: toque em “2. Com guia”.","ok");ctl()}},why(x.k-1)?2400:1200)}
  function ctl(){$("opc").innerHTML=stage?`<button class="btn sec sm" data-a="hint">Dica</button><button class="btn sec sm" data-a="again">Reiniciar</button>`:`<button class="btn sec sm" data-a="prev">◀ Voltar</button><button class="btn sm" data-a="toggle">${t.on?"Pausar":"Reproduzir"}</button><button class="btn sec sm" data-a="next">Avançar ▶</button>`}
  function reply(){const x=t;if(x.k>=mv.length)return end();if(x.s.t==me)return;x.busy=1;setTimeout(()=>{if(!alive(x))return;x.busy=0;play(sanMove(x.s,mv[x.k]));draw();if(x.k>=mv.length)end();else say(`Sua vez. ${why(x.k-1)}`)},700)}
  function end(){const S=pzS();t.done=1;S.rv=S.rv||{};S.op=S.op||{};
@@ -78,7 +85,7 @@ window.tOpen=function(n){const l=L[n];if(!l)return tOpenList();
   $("tc").querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",+b.dataset.s==s));ctl();draw();
   if(!s){say("Veja como a linha se desenvolve.");return auto()}
   say(s==1?"Repita o lance indicado pela seta.":"Sem ajuda: jogue a linha de memória.");reply()}
- $("tc").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.s!=null)return set(+b.dataset.s);const a=b.dataset.a;
+ $("tc").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.s!=null)return set(+b.dataset.s);const a=b.dataset.a;if(a=="list")return tOpenList();
   if(a=="again")return set(stage);
   if(a=="hint"){if(!t.done){t.hint++;if(stage==2)t.miss++;draw()}return}
   clearTimeout(t.tm);t.on=a=="toggle"&&!t.on;
