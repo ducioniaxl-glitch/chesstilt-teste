@@ -40,7 +40,7 @@ function taken(b,col){const start={P:8,N:2,B:2,R:2,Q:1},pt={P:1,N:3,B:3,R:5,Q:9}
 
 /* fim de jogo */
 function showOver(end){const o=$("over"),d=o.firstChild,win=end.r==myc;d.innerHTML="";const g=game;
- d.append(E("div","ic",end.r=="d"?"🤝":win?"🏆":myc?"🏳️":"♚"),E("b","",end.r=="d"?"Empate":!myc?NAME[end.r]+" vencem":win?"Você venceu!":"Você perdeu"),E("div","mut",end.why||""),myc?coachBox(COACHES[ST.co||0],COACHES[ST.co||0].L[end.r=="d"?"draw":win?"win":"lose"]):"",
+ d.append(E("div","ic",end.r=="d"?"🤝":win?"🏆":myc?"🏳️":"♚"),E("b","",end.r=="d"?"Empate":!myc?NAME[end.r]+" vencem":win?"Você venceu!":"Você perdeu"),E("div","mut",end.why||""),myc?coachBox(COACHES[0],COACHES[0].L[end.r=="d"?"draw":win?"win":"lose"]):"",
   Bt("🔍 Analisar partida",()=>{o.style.display="none";location.hash="an-"+g.id}),g.local?"":Bt("🔁 Revanche",()=>{o.style.display="none";rematch(g)}),
   g.local?Bt("Jogar de novo",()=>{o.style.display="none";startBot(g.bot,g.chx)},"sec"):Bt("Nova partida",()=>{o.style.display="none";location.hash="play"},"sec"),
   Bt("Ver tabuleiro",()=>o.style.display="none","sec"));o.style.display="grid"}
