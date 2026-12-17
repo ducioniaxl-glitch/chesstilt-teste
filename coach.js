@@ -14,7 +14,7 @@ const COACHES=[
  S:{hi:"Voo perfeito! Sua precisão foi de coruja.",mid:"Bom voo, com alguns tropeços no galho.",lo:"Noite difícil. Treinar puzzles é o melhor remédio."}}];
 function coachBox(C,t){const d=E("div","coachb"),w=E("div");w.append(E("b","",C.n),E("p","",t));d.append(E("span","cav",C.e),w);return d}
 function coachAn(cm,r,i){if(!an)return;const C=COACHES[ST.co||0],mc=an.g.white==me.id?"w":an.g.black==me.id?"b":null;let t=null;
- if(!i)t=C.I;else if(r&&(!mc||r.col==mc))t=C.A[r.c]||null;
+ if(!i)t=C.I;else if(r&&(!mc||r.col==mc))t=C.A[r.c]||(r.c=="trk"?"Lance traiçoeiro! A captura óbvia é uma armadilha.":null);
  if(an.res&&an.N>0&&i==an.N){const a=accOf(mc||"w");if(a!=null)t=(t?t+" ":"")+(a>=85?C.S.hi:a>=65?C.S.mid:C.S.lo)}
  if(t)cm.append(coachBox(C,t))}
 function drawCoachPick(b){b.append(E("h3","","Treinador"));const g=E("div","cgrid"),pv=E("div");

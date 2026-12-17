@@ -1,54 +1,64 @@
 // Analise de partidas (Stockfish no navegador)
 /* ---------- análise de partidas (Stockfish no navegador) ---------- */
-const SF_URLS=["https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js","https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js"];
+const SF18="https://cdn.jsdelivr.net/npm/stockfish@18.0.8/bin/stockfish-18-lite-single";
+const SF_URLS=[SF18+".js","https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js","https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js"];
 const CLS={brl:["Brilhante","!!","#1baca6"],grt:["Ótimo","!","#5c8bb0"],best:["Melhor","★","#81b64c"],exc:["Excelente","👍","#81b64c"],good:["Bom","✓","#77915f"],book:["Teórico","📖","#a88865"],forced:["Forçado","□","#77915f"],
- inac:["Imprecisão","?!","#e8b01c"],miss:["Chance perdida","✖","#e8705a"],mist:["Erro","?","#e6892b"],blun:["Capivarada","??","#ca3431"]};
+ inac:["Imprecisão","?!","#e8b01c"],trk:["Traiçoeiro","🪤","#9b59b6"],miss:["Chance perdida","✖","#e8705a"],mist:["Erro","?","#e6892b"],blun:["Capivarada","??","#ca3431"]};
 const BOOK=["e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7","e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3","e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3","e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4","e2e4 e7e5 g1f3 g8f6 f3e5 d7d6","e2e4 e7e5 b1c3 g8f6","e2e4 e7e5 f2f4 e5f4",
  "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6","e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4","e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4","e2e4 c7c5 b1c3","e2e4 c7c5 c2c3","e2e4 e7e6 d2d4 d7d5 b1c3","e2e4 e7e6 d2d4 d7d5 e4e5 c7c5","e2e4 c7c6 d2d4 d7d5 b1c3 d5e4","e2e4 c7c6 d2d4 d7d5 e4e5 c8f5","e2e4 d7d5 e4d5 d8d5 b1c3","e2e4 d7d6 d2d4 g8f6",
  "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6","d2d4 d7d5 c2c4 c7c6 g1f3 g8f6","d2d4 d7d5 c2c4 d5c4","d2d4 d7d5 c1f4 g8f6 e2e3","d2d4 d7d5 g1f3 g8f6","d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6","d2d4 g8f6 c2c4 e7e6 b1c3 f8b4","d2d4 g8f6 c2c4 e7e6 g1f3","c2c4 e7e5 b1c3","c2c4 g8f6","g1f3 d7d5 g2g3","g1f3 g8f6 c2c4"].map(x=>x+" ");
-let an=null,eng=null,anRun=0;
+let an=null,engs=[],anRun=0;
+const NODES={13:120000,16:350000,18:1200000};
 const uci=m=>sqn(m.from)+sqn(m.to)+(m.pr?"q":"");
 function toFen(s,n){let r=[];for(let y=0;y<8;y++){let t="",e=0;for(let x=0;x<8;x++){const p=s.b[y*8+x];if(!p)e++;else{if(e){t+=e;e=0}t+=p}}r.push(t+(e||""))}
  return r.join("/")+" "+s.t+" "+(s.c||"-")+" "+(s.ep>=0?sqn(s.ep):"-")+" "+s.h+" "+(1+(n>>1))}
-function anStop(){anRun++;if(eng){eng.w.terminate();eng.fail(new Error("cancelado"));eng=null}}
+function anStop(){anRun++;engs.splice(0).forEach(e=>{e.w.terminate();e.fail(new Error("cancelado"))})}
 function engStart(url){return new Promise((ok,no)=>{let w;
- try{const u=URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(url)});`],{type:"text/javascript"}));w=new Worker(u)}catch(e){return no(e)}
- const e={w,on:null,fail:x=>{clearTimeout(t);no(x)}};const t=setTimeout(()=>{w.terminate();no(new Error("tempo esgotado"))},30000);
+ try{const u=URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(url)});`],{type:"text/javascript"}));w=new Worker(url==SF18+".js"?u+"#"+encodeURIComponent(SF18+".wasm"):u)}catch(e){return no(e)}
+ const e={w,on:null,fail:x=>{clearTimeout(t);no(x)}};const t=setTimeout(()=>{w.terminate();no(new Error("tempo esgotado"))},90000);
  w.onerror=x=>{x.preventDefault();clearTimeout(t);w.terminate();e.fail(new Error("falha ao carregar o motor"))};
- w.onmessage=m=>{const l=String(m.data);if(e.on)e.on(l);else if(l=="uciok"){w.postMessage("setoption name UCI_AnalyseMode value true");w.postMessage("setoption name Contempt value 0");w.postMessage("setoption name MultiPV value 2");w.postMessage("setoption name Hash value 32");clearTimeout(t);ok(e)}};
- eng=e;w.postMessage("uci")})}
+ w.onmessage=m=>{const l=String(m.data);if(e.on)e.on(l);else if(l=="uciok"){w.postMessage("setoption name UCI_AnalyseMode value true");w.postMessage("setoption name Contempt value 0");w.postMessage("setoption name MultiPV value 2");w.postMessage("setoption name Hash value 16");clearTimeout(t);ok(e)}};
+ engs.push(e);w.postMessage("uci")})}
 async function engLoad(){const id=anRun;let err;for(const u of SF_URLS){if(id!=anRun)break;try{return await engStart(u)}catch(e){err=e}}throw err||new Error("cancelado")}
 /* avalia uma posição: notas do ponto de vista de quem joga */
-function evalPos(e,fen,depth){return new Promise((ok,no)=>{const pv={};const t=setTimeout(()=>no(new Error("o motor parou de responder")),90000);
+function evalPos(e,fen,nodes){return new Promise((ok,no)=>{const pv={};const t=setTimeout(()=>no(new Error("o motor parou de responder")),90000);
  e.fail=x=>{clearTimeout(t);no(x)};
  e.on=l=>{if(l.startsWith("info ")&&!/ (upper|lower)bound/.test(l)){const m=l.match(/multipv (\d+).* score (cp|mate) (-?\d+).* pv (.+)/);if(m)pv[m[1]]={type:m[2],v:+m[3],pv:m[4].split(" ")}}
   else if(l.startsWith("bestmove")){clearTimeout(t);e.on=()=>{};ok({a:pv[1],b:pv[2],best:l.split(" ")[1]})}};
- e.w.postMessage("position fen "+fen);e.w.postMessage("go depth "+depth+" movetime "+(depth>=17?9000:depth>=14?4000:1800))})}
+ e.w.postMessage("position fen "+fen);e.w.postMessage("go nodes "+nodes+" movetime 8000")})}
 const winP=x=>!x?50:x.type=="mate"?(x.v>0?100:0):100/(1+Math.exp(-.00368208*Math.max(-1500,Math.min(1500,x.v))));
 /* material que se ganha capturando numa casa (troca estática) */
 const val=p=>({P:1,N:3,B:3,R:5,Q:9,K:100})[p.toUpperCase()];
 function see(s,sq,d){if(d>10)return 0;const ms=legal(s).filter(m=>m.to==sq);if(!ms.length||!s.b[sq])return 0;
  ms.sort((a,b)=>val(s.b[a.from])-val(s.b[b.from]));return Math.max(0,val(s.b[sq])-see(apply(s,ms[0],"q"),sq,d+1))}
-function isSac(s,m,pr){const got=s.b[m.to]?val(s.b[m.to]):m.ep?1:0,n=apply(s,m,pr);let worst=0;
- for(let i=0;i<64;i++){const p=n.b[i];if(!p||colOf(p)!=s.t||"PK".includes(p.toUpperCase()))continue;worst=Math.max(worst,see(n,i,0))}
+function isSac(s,m,pr){const got=s.b[m.to]?val(s.b[m.to]):m.ep?1:0,n=apply(s,m,pr),antes={...s,t:s.t=="w"?"b":"w",ep:-1};let worst=0;
+ for(let i=0;i<64;i++){const p=n.b[i];if(!p||colOf(p)!=s.t||"PK".includes(p.toUpperCase()))continue;
+  const g=see(n,i,0);if(g&&(i==m.to||!see(antes,i,0)))worst=Math.max(worst,g)}
  return worst-got>=2}
+/* resposta tentadora: captura que parece ganhar material */
+function isca(ns){return legal(ns).filter(m=>ns.b[m.to]).map(m=>({m,g:val(ns.b[m.to])-see(apply(ns,m,"q"),m.to,0)})).filter(x=>x.g>0).sort((a,b)=>b.g-a.g)[0]?.m}
+let bookExtra=null;
+function inBook(line){if(!bookExtra)bookExtra=(window.LINHAS||[]).filter(l=>l.g!="Armadilhas").map(l=>{let s=replay([]).states[0].s,r="";for(const t of l.m.split(" ")){const m=sanMove(s,t);if(!m)break;r+=uci(m)+" ";s=apply(s,m,"q")}return r});
+ return BOOK.concat(bookExtra).some(b=>b.startsWith(line))}
 function classify(k){const{R,E,moves}=an,s=R.states[k].s,ns=R.states[k+1].s,mv=moves[k],before=E[k],after=E[k+1];
  const wb=winP(before.a),isBest=before.best==mv,pvm=x=>x&&x.pv&&x.pv[0]&&x.pv[0].slice(0,4)==mv.slice(0,4);
  let wa=100-winP(after.a);if(pvm(before.a))wa=wb;else if(pvm(before.b))wa=winP(before.b);
- let loss=isBest?0:Math.max(0,wb-wa);if((wb>=90&&wa>=85)||wb<=8)loss=Math.min(loss,4);const lg=legal(s),m=lg.find(x=>uci(x).slice(0,4)==mv.slice(0,4));
- const line=moves.slice(0,k+1).join(" ")+" ";
- const prevLoss=k?an.res[k-1].loss:0,recap=k&&moves[k-1].slice(2,4)==mv.slice(2,4);
- let c=isBest?"best":loss<=2?"exc":loss<=5?"good":loss<=10?"inac":loss<=22?"mist":"blun";
- if(BOOK.some(b=>b.startsWith(line))){c="book";loss=0}
- else if(lg.length==1){c="forced";loss=0}
- else{const second=before.b?winP(before.b):null;
-  if(loss<=2&&wa>=45&&!(second!=null&&second>=95)&&m&&!m.pr&&!inCheck(s)&&isSac(s,m,mv[4]||"q"))c="brl";
-  else if(isBest&&second!=null&&wb-second>=12&&legal(ns).length&&!recap&&wa>=30&&!inCheck(s))c="grt";
-  else if(prevLoss>10&&loss>10&&wa>=40&&wa<=wb)c="miss"}
- return{c,loss,acc:Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*loss)-3.1669)),best:before.best,col:s.t}}
-function accOf(col){const a=an.res.filter(r=>r.col==col).map(r=>r.acc);if(!a.length)return null;
- const mean=a.reduce((x,y)=>x+y,0)/a.length,harm=a.length/a.reduce((x,y)=>x+1/Math.max(1,y),0);return(mean+harm)/2}
-const anKey=()=>"an1_"+me.id+"_"+an.id+"_"+an.N+"_"+an.moves.join("").slice(-20);
+ const loss=isBest?0:Math.max(0,wb-wa),lg=legal(s),m=lg.find(x=>uci(x).slice(0,4)==mv.slice(0,4));
+ const line=moves.slice(0,k+1).join(" ")+" ",prevLoss=k?an.res[k-1].loss:0,recap=k&&moves[k-1].slice(2,4)==mv.slice(2,4);
+ let c=loss<.2?"best":loss<=2?"exc":loss<=5?"good":loss<=10?"inac":loss<=20?"mist":"blun",L=loss;
+ if(inBook(line)&&loss<=10){c="book";L=0}
+ else if(lg.length==1){c="forced";L=0}
+ else{const sec=before.b?winP(before.b):null,mateLost=before.a.type=="mate"&&before.a.v>0&&!(after.a.type=="mate"&&after.a.v<=0),trap=after.trap;
+  const muda=sec!=null&&((wb>=65&&sec<55)||(wb>=40&&sec<30))&&wb-sec>=10;
+  if(loss<=2&&wa>=45&&!(sec!=null&&sec>=92)&&m&&!m.pr&&!inCheck(s)&&isSac(s,m,mv[4]||"q"))c="brl";
+  else if(loss<=2&&muda&&!recap&&!inCheck(s)&&legal(ns).length)c="grt";
+  else if(loss<=5&&wa>=50&&trap&&trap.w-wa>=20)c="trk";
+  else if(loss>5&&wa>=40&&((prevLoss>=10&&wb>=60&&loss>=10)||(mateLost&&wa>=60)))c="miss"}
+ return{c,loss:L,acc:Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*L)-3.1669)),best:before.best,col:s.t}}
+function accOf(col){const w=an.res.map((r,k)=>whiteWin(k)),n=w.length,J=Math.max(2,Math.min(8,Math.floor(n/10)));let sw=0,sa=0,h=0,q=0;
+ an.res.forEach((r,k)=>{if(r.col!=col)return;const v=w.slice(Math.max(0,k-J+1),k+2),md=v.reduce((a,b)=>a+b,0)/v.length,p=Math.max(.5,Math.min(12,Math.sqrt(v.reduce((a,b)=>a+(b-md)**2,0)/v.length)));
+  sw+=p;sa+=p*r.acc;h+=1/Math.max(10,r.acc);q++});return q?(sa/sw+q/h)/2:null}
+const anKey=()=>"an2_"+me.id+"_"+an.id+"_"+an.N+"_"+an.moves.join("").slice(-20);
 async function anOpen(id){anStop();an=null;const my=anRun;
  for(const x of["anbd","anar","ang","ans","anm","antop","anbot","anc"])$(x).innerHTML="";$("anp").style.display="none";$("anmsg").textContent="Carregando…";$("anctl").style.display="none";
  let g;if(id=="bot")g=bg;else{g=(await sb.from("games").select("*").eq("id",id).maybeSingle()).data;if(g)await loadNames([g.white,g.black])}
@@ -62,13 +72,23 @@ async function anOpen(id){anStop();an=null;const my=anRun;
 async function anStart(){if(!an)return;anStop();const my=anRun,A=an,depth=+$("andp").value,bar=$("anp");
  A.E=null;A.res=null;anDraw();$("ang").innerHTML=$("ans").innerHTML="";$("ango").disabled=true;bar.style.display="";bar.firstChild.style.width="0";$("anmsg").textContent="Carregando o motor…";
  let lock=null;try{lock=await navigator.wakeLock.request("screen")}catch(e){}
- try{const e=await engLoad(),E=[];
-  for(let k=0;k<=A.N;k++){if(my!=anRun)return;const s=A.R.states[k].s;
-   $("anmsg").textContent="Analisando posição "+(k+1)+" de "+(A.N+1)+"…";
-   if(!legal(s).length)E.push({a:inCheck(s)?{type:"mate",v:0,pv:[]}:{type:"cp",v:0,pv:[]},best:null});
-   else if(k==A.N&&A.R.end&&A.R.end.r=="d")E.push({a:{type:"cp",v:0,pv:[]},best:null});
-   else{const r=await evalPos(e,toFen(s,k),depth);if(!r.a)throw new Error("o motor não devolveu avaliação");E.push(r)}
-   bar.firstChild.style.width=(k+1)/(A.N+1)*100+"%"}
+ try{  const E=Array(A.N+1),nodes=NODES[depth]||350000,cores=navigator.hardwareConcurrency||4;
+  const total=Math.max(1,Math.min((navigator.deviceMemory||8)<4?2:4,cores-1,A.N+1));let prox=0,feitas=0;
+  async function avalia(e,k){const s=A.R.states[k].s,lg=legal(s);
+   if(!lg.length)return{a:inCheck(s)?{type:"mate",v:0,pv:[]}:{type:"cp",v:0,pv:[]},best:null};
+   if(k==A.N&&A.R.end&&A.R.end.r=="d")return{a:{type:"cp",v:0,pv:[]},best:null};
+   /* teoria e lance único não precisam de busca longa */
+   const simples=lg.length==1||(k<A.N&&inBook(A.moves.slice(0,k+1).join(" ")+" "));
+   const r=await evalPos(e,toFen(s,k),simples?Math.min(nodes,60000):nodes);if(!r.a)throw new Error("o motor não devolveu avaliação");
+   /* se o lance anterior deixou uma isca, mede o que acontece se o rival morder */
+   const c=k&&isca(s);if(c&&r.best&&uci(c).slice(0,4)!=r.best.slice(0,4)){const t=apply(s,c,"q");if(legal(t).length){const x=await evalPos(e,toFen(t,k+1),Math.min(nodes,150000));if(x.a)r.trap={w:winP(x.a)}}}
+   return r}
+  async function trabalha(e){while(prox<=A.N&&my==anRun){const k=prox++;E[k]=await avalia(e,k);feitas++;
+    $("anmsg").textContent="Analisando "+feitas+" de "+(A.N+1)+" posições…";bar.firstChild.style.width=feitas/(A.N+1)*100+"%"}}
+  /* o primeiro motor baixa o arquivo; os outros reaproveitam o cache e entram em paralelo */
+  const primeiro=await engLoad(),fila=[trabalha(primeiro)];
+  for(let i=1;i<total;i++)fila.push(engLoad().then(trabalha,()=>{}));
+  await Promise.all(fila);
   if(my!=anRun)return;A.E=E;anFinish();try{localStorage.setItem(anKey(),JSON.stringify({E}))}catch(x){}
   anStop();anDraw()}
  catch(x){if(my==anRun){$("anmsg").textContent="Não deu para analisar: "+x.message+". Verifique a internet e tente de novo.";anStop()}}
@@ -86,7 +106,7 @@ function anReport(){const box=$("ans");box.innerHTML="";const g=an.g,acc=E("div"
  box.append(acc,t)}
 function drawGraph(){const box=$("ang");if(!an.res){box.innerHTML="";return}const N=an.N,x=k=>k/N*300,y=k=>100-whiteWin(k);
  let pts="";for(let k=0;k<=N;k++)pts+=` L${x(k).toFixed(1)} ${y(k).toFixed(1)}`;
- let dots="";an.res.forEach((r,k)=>{if(["brl","grt","miss","mist","blun"].includes(r.c))dots+=`<path d="M${x(k+1)} ${y(k+1)}h.01" stroke="${CLS[r.c][2]}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`});
+ let dots="";an.res.forEach((r,k)=>{if(["brl","grt","trk","miss","mist","blun"].includes(r.c))dots+=`<path d="M${x(k+1)} ${y(k+1)}h.01" stroke="${CLS[r.c][2]}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`});
  box.innerHTML=`<svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Gráfico de vantagem"><path d="M0 100${pts} L300 100Z" fill="#eee"/><path d="M0 50H300" stroke="#888" vector-effect="non-scaling-stroke"/><path d="M${x(an.i)} 0V100" stroke="#81b64c" stroke-width="2" vector-effect="non-scaling-stroke"/>${dots}</svg>`}
 function anDraw(){if(!an)return;const{R,i,flip}=an,st=R.states[i],s=st.s,r=an.res&&i?an.res[i-1]:null;
  const cells=[];for(let k=0;k<64;k++){const q=flip?63-k:k,p=s.b[q],rr=k>>3,ff=k&7;let cl="sq "+(((q>>3)+(q&7))%2?"d":"l");
