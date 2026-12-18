@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>ChessTilt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="style.css?v=4"><link rel="stylesheet" href="extra.css?v=3"></head>
+<body>
+<div id="auth"><div class="ah"><div class="logo big" style="text-align:left">♞ Chess<span>Tilt</span></div><h1>Xadrez com seus amigos, sem complicação.</h1><ul><li>♟ Partidas ao vivo e desafios entre amigos</li><li>🧩 Puzzles com sistema de rating</li><li>🤖 Bots de 5 níveis para treinar</li></ul><div class="fx"><i>♞</i><i>♛</i><i>♜</i><i>♝</i><i>♚</i><i>♟</i></div><div class="ba">♞</div></div>
+<div class="af"><div class="fc"><div class="tabs"><button id="tin" class="on">Entrar</button><button id="tup">Criar conta</button></div><h2 id="atl">Bem-vindo de volta</h2><p class="mut" id="asb">Entre com seu usuário e senha.</p>
+<label class="fl">Usuário<input id="au" placeholder="seu_usuario" autocapitalize="off" autocomplete="username"></label>
+<label class="fl">Senha<div class="pwd"><input id="ap" type="password" placeholder="mínimo 6 caracteres" autocomplete="current-password"><button type="button" id="eye" aria-label="Mostrar senha">👁</button></div></label>
+<button class="btn wide" id="bin">Entrar</button><button class="btn wide" id="bup" style="display:none">Criar conta</button><p id="amsg"></p></div></div></div>
+<div id="app"><nav id="nav"><span class="nvi"></span><div class="logo">♞ Chess<span>Tilt</span></div><div id="nu"></div>
+<a data-h="play"><i>♟</i><span>Jogar</span></a><a data-h="bots"><i>🤖</i><span>Bots</span></a><a data-h="puz"><i>🧩</i><span>Puzzles</span></a><a data-h="train"><i>🎓</i><span>Treinar</span></a><a data-h="friends"><i>👥</i><span>Amigos<em id="fb"></em></span></a><a data-h="games"><i>📋</i><span>Partidas</span></a><a data-h="prof"><i>👤</i><span>Perfil</span></a><a data-h="set"><i>⚙️</i><span>Config</span></a><div id="nf"></div></nav>
+<section id="main"><div id="bn"></div>
+<div class="view" id="v-play"><div class="card"><h2>Jogar online</h2><p class="mut">Escolha o tempo e entre na fila: você joga contra o primeiro jogador que aparecer.</p><div class="row" id="tcs"></div><p><button class="btn wide" id="bfind">Jogar</button></p></div><div class="card"><h3>Partidas ao vivo</h3><div id="live" class="gl"></div></div></div>
+<div class="view" id="v-bots"><div class="card"><h2>Jogar contra o computador</h2><p class="mut">Escolha a dificuldade. Partidas contra bots não valem rating.</p>
+<div class="row"><span class="mut">Jogar de</span><select id="bcol"><option value="r">Aleatório</option><option value="w">Brancas</option><option value="b">Pretas</option></select></div><div id="bl"></div></div></div>
+<div class="view" id="v-puz"></div>
+<div class="view" id="v-train"></div>
+<div class="view" id="v-set"><div class="card"><h2>Configurações</h2><div id="st"></div></div><div class="card"><button class="btn sec" id="out">Sair da conta</button></div></div>
+<div class="view" id="v-friends"><div class="card"><h2>Adicionar amigo</h2><div class="row"><input id="fu" placeholder="nome de usuário" autocapitalize="off"><button class="btn sm" id="bfa">Enviar pedido</button></div><p id="fmsg" class="mut"></p></div>
+<div class="card"><h2>Amigos</h2><div class="row"><span class="mut">Desafiar com tempo de</span><select id="ftc"></select></div><div id="fl"></div></div></div>
+<div class="view" id="v-games"><div class="card"><h2>Minhas partidas</h2><div class="gl" id="gl"></div></div></div>
+<div class="view" id="v-prof"><div class="card" id="pf"></div></div>
+<div class="view" id="game"><div id="left"><div class="pl" id="ptop"></div><div id="board"></div><div class="pl" id="pbot"></div><div class="nv" id="gnav"><button class="btn sec" data-n="first" aria-label="Início">⏮&#xFE0E;</button><button class="btn sec" data-n="prev" aria-label="Lance anterior">◀&#xFE0E;</button><button class="btn sec" data-n="next" aria-label="Próximo lance">▶&#xFE0E;</button><button class="btn sec" data-n="last" aria-label="Final">⏭&#xFE0E;</button></div></div>
+<div id="right"><div class="card"><div id="status"></div><div id="info" class="mut"></div><div id="gx" class="mut"></div></div><div class="card"><h2>Lances</h2><div id="moves"></div></div><div class="card" id="chatc" style="display:none"><h2>Chat</h2><div id="chatl"></div><div class="row"><input id="chati" maxlength="200" placeholder="Digite uma mensagem…" autocomplete="off" style="flex:1;min-width:0"><button class="btn sm" id="chats">Enviar</button></div></div>
+<div class="row"><button class="btn sm" id="brem" style="display:none">🔁 Revanche</button><button class="btn sec sm" id="bpgn">📋 PGN</button><button class="btn sm" id="bana" style="display:none">🔍 Analisar partida</button><button class="btn sec sm" id="bflip">Virar</button><button class="btn sec sm" id="bdraw">Oferecer empate</button><button class="btn sec sm" id="bres">Desistir</button></div></div></div>
+<div class="view" id="v-an"><div id="anl"><div class="pl" id="antop"></div><div class="anbw"><div id="evb"><i></i></div><div id="anw"><div id="anbd"></div><svg id="anar" viewBox="0 0 8 8"></svg></div></div><div class="pl" id="anbot"></div><div class="nv" id="annav"><button class="btn sec" data-n="first" aria-label="Início">⏮&#xFE0E;</button><button class="btn sec" data-n="prev" aria-label="Lance anterior">◀&#xFE0E;</button><button class="btn sec" data-n="next" aria-label="Próximo lance">▶&#xFE0E;</button><button class="btn sec" data-n="last" aria-label="Final">⏭&#xFE0E;</button></div><div id="anc"></div></div>
+<div id="anr"><div class="card"><h2>Análise da partida</h2><div id="anctl"><div class="row"><select id="andp"><option value="t" selected>Turbo (10–15 s)</option><option value="13">Rápida</option><option value="16">Normal</option><option value="18">Profunda (demora)</option></select><button class="btn sm" id="ango">🔍 Analisar</button><button class="btn sec sm" id="anfl">Virar</button></div></div><div class="prg" id="anp" style="display:none"><i></i></div><div id="anmsg" class="mut"></div><div id="ang"></div><div id="ans"></div></div><div class="card"><h2>Lances</h2><div id="anm"></div></div></div></div>
+</section></div><div id="over"><div></div></div><div id="promo"><div></div></div>
+<script src="engine.js?v=1"></script>
+<script src="config.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script src="bots.js?v=2"></script>
+<script src="coach.js?v=10"></script>
+<script src="settings.js?v=3"></script>
+<script src="pz-tatica.js?v=1"></script>
+<script src="pz-mate.js?v=1"></script>
+<script src="puzzles.js?v=2"></script>
+<script src="train.js?v=1"></script>
+<script src="repertorio.js?v=3"></script>
+<script src="openings.js?v=3"></script>
+<script src="modos.js?v=2"></script>
+<script src="recursos.js?v=2"></script>
+<script src="analysis.js?v=6"></script>
+<script src="board.js?v=9"></script>
+<script src="main.js?v=3"></script></body></html>
