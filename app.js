@@ -174,7 +174,7 @@ function anim(f,t){const B=$("board"),a=B.querySelector(`[data-i="${f}"]`),b=B.q
  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
  pc.style.transition="none";pc.style.zIndex=5;pc.style.transform=`translate(${ra.left-rb.left}px,${ra.top-rb.top}px)`;
  pc.getBoundingClientRect();pc.style.transition="transform .22s cubic-bezier(.2,.7,.3,1)";pc.style.transform=""}
-function askPromo(m,dg){const p=$("promo"),d=p.firstChild;d.innerHTML="";for(const k of"qrbn"){const b=E("button");b.innerHTML=pcs(myc=="w"?k.toUpperCase():k);b.onclick=()=>{p.style.display="";play(m,k,dg)};d.append(b)}p.style.display="flex"}
+function askPromo(m,dg){const p=$("promo"),d=p.firstChild;d.innerHTML="";for(const k of"qrbn"){const b=E("button");b.innerHTML=pcs(myc=="w"?k.toUpperCase():k);b.onclick=()=>{p.style.display="";play(m,k,dg)};d.append(b)}const c=E("button","pcl","✕");c.setAttribute("aria-label","Cancelar");c.onclick=()=>p.style.display="";d.append(c);p.style.display="flex"}
 async function save(u){if(game.local)return localSave(u);const{data,error}=await sb.from("games").update(u).eq("id",game.id).select().single();
  if(error){const{data:d}=await sb.from("games").select("*").eq("id",game.id).maybeSingle();if(d){game=d;setClk(true);render()}$("status").textContent+=" ⚠ "+error.message;return}
  game=data;setClk(false);render()}

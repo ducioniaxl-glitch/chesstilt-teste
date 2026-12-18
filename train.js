@@ -24,21 +24,46 @@ function sanMove(s,t){t=t.replace(/[+#!?]/g,"");const lg=legal(s);
 const uciOf=m=>sqn(m.from)+sqn(m.to)+(m.pr?"q":"");
 function tShow(html,cls){const v=$("v-train");v.dataset.s=cls||"hub";v.innerHTML=html}
 function tLeave(){clearInterval(trTm);trTm=null;TV=TO=TF=TE=null}
-const tFrame=(side,title)=>`<div class="tp"><div class="tpl"><div class="tbw"><div id="tb" class="tb"></div></div></div><div class="tpr"><div class="card" id="tc"><a class="btn sec sm" href="#train">← Treinar</a>${side}</div></div></div>`;
+const tFrame=(side,title)=>`<div class="tp"><div class="tpl"><div class="tbw"><div id="tb" class="tb"></div></div></div><div class="tpr"><div class="card" id="tc"><a class="bk" href="#train">Treinar</a>${side}</div></div></div>`;
 /* ---------- rota ---------- */
 function trainRoute(x){tLeave();const p=x.split("-");
  if(p[1]=="vis")return tVis();if(p[1]=="open")return p[2]!=null?tOpen(+p[2]):tOpenList();
  if(p[1]=="end")return p[2]!=null?tEnd(+p[2]):tEndList();if(p[1]=="board")return tFree();tHub()}
 /* ---------- menu ---------- */
-function tHub(){const S=pzS(),d=new Date(),tip=TIPS[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%TIPS.length];
- tShow(`<div class="ph th" style="--g:#4fd8c8"><div class="phb"><i></i><i></i><i></i></div><div class="phi"><small>Academia</small><h1>Treinar</h1><p class="mut">Ferramentas para evoluir sem pressa: visão, teoria, finais e um tabuleiro livre.</p></div></div>
+const TI={
+ eye:'<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13M9 7h6"/></svg>',
+ crown:'<svg viewBox="0 0 24 24"><path d="M4 18h16M5 18l-1-10 5 4 3-7 3 7 5-4-1 10z"/></svg>',
+ grid:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+ bot:'<svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M9 17h6"/></svg>',
+ shield:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+ redo:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.500M3 4v4h4"/><path d="M12 8v4l3 2"/></svg>',
+ flag:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+ compass:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>',
+ duel:'<svg viewBox="0 0 24 24"><path d="M5 19L19 5M14 5h5v5M5 5l14 14M5 10V5h5"/></svg>',
+ ask:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 115 .5c0 1.500-2.500 2-2.500 3.500M12 17h.01"/></svg>',
+ lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+ search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'};
+const tIco=k=>TI[k];
+const mdCard=o=>{const tg=o.href?"a":"button",lk=o.lk;return`<${tg} class="md${lk?" lk":""}${o.cls?" "+o.cls:""}" style="--h:${o.h}"${o.href?` href="${o.href}"`:` data-r="${o.r}"`}><i>${TI[o.i]}</i><b>${o.t}</b><small>${o.d}</small>${o.s?`<span class="mst">${o.s}</span>`:""}${lk?`<em class="lkb">${TI.lock}</em>`:""}</${tg}>`};
+function tHub(){const S=pzS(),d=new Date(),tip=TIPS[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%TIPS.length],lv=lvOf(S.xp),
+ bd=S.bd||[],cv=bd.filter(x=>x.w>=70).length,sp=Object.keys(S.sp||{}).length,rv=S.rv||{},L=window.LINHAS||[],dom=L.filter(l=>rv[l.k]&&rv[l.k].lv>0).length;
+ tShow(`<div class="ph th" style="--g:#4fd8c8"><div class="phb"><i></i><i></i><i></i></div><div class="phi"><small>Academia</small><h1>Treinar</h1><p class="mut">Ferramentas para evoluir sem pressa: visão, teoria, finais e treinos feitos com os seus próprios erros.</p>
+  <div class="lvl"><span>Nível ${lv.l}</span><div class="prg"><i style="width:${lv.a/lv.n*100}%"></i></div><small>${lv.a}/${lv.n} XP</small></div></div>
+  <div class="phs"><div><b>${dom}</b><span>linhas dominadas</span></div><div><b>${Object.keys(S.en||{}).length}/${ENDS.length}</b><span>finais vencidos</span></div><div><b>${S.vis|0}</b><span>recorde de visão</span></div><div><b>${sp}/5</b><span>rivais vencidos</span></div></div></div>
+ <h3 class="sec">Praticar</h3>
  <div class="modes tmodes">
- <a class="md m2" href="#train-vis"><i>${ico("target")}</i><b>Visão do tabuleiro</b><small>Ache as casas pelo nome em 30 s. Recorde: ${S.vis|0}</small></a>
- <a class="md m3" href="#train-open"><i>${tIco("book")}</i><b>Aberturas</b><small>${Object.keys(S.op||{}).length}/${OPEN.length} linhas aprendidas</small></a>
- <a class="md m4" href="#train-end"><i>${tIco("crown")}</i><b>Finais</b><small>Dê mate contra o computador · ${Object.keys(S.en||{}).length}/${ENDS.length} vencidos</small></a>
- <a class="md m1" href="#train-board"><i>${tIco("grid")}</i><b>Tabuleiro livre</b><small>Mexa como quiser, volte lances, copie o FEN</small></a></div>
+ ${mdCard({href:"#train-vis",h:190,i:"eye",t:"Visão do tabuleiro",d:"Ache as casas pelo nome em 30 segundos.",s:"Recorde "+(S.vis|0)})}
+ ${mdCard({href:"#train-open",h:285,i:"book",t:"Aberturas",d:"Assista, repita com guia e revise de memória.",s:dom+" de "+(L.length||OPEN.length)+" linhas"})}
+ ${mdCard({href:"#train-end",h:150,i:"crown",t:"Finais",d:"Dê mate contra o computador sem afogar.",s:Object.keys(S.en||{}).length+"/"+ENDS.length+" vencidos"})}
+ ${mdCard({href:"#train-board",h:40,i:"grid",t:"Tabuleiro livre",d:"Mexa como quiser, volte lances, copie o FEN.",s:"Sem regras de treino"})}</div>
+ <h3 class="sec">Jogue e corrija</h3>
+ <div class="modes tmodes">
+ ${mdCard({r:"sp",h:8,i:"bot",t:"Sparring",d:"Suba uma escada de rivais, um por um.",s:sp?sp+" de 5 vencidos":"Não começou"})}
+ ${mdCard({r:"sh",h:205,i:"shield",t:"Escudo anti-capivarada",d:"Pare de deixar peças penduradas em partidas reais.",s:S.sh?"Recorde "+S.sh:"Novo"})}
+ ${mdCard({r:"bt",h:335,i:"redo",t:"Treino de erros",d:"Nunca repita os seus próprios erros.",s:bd.length?bd.length+(bd.length==1?" erro seu":" erros seus"):"Analise partidas",lk:!bd.length})}
+ ${mdCard({r:"ct",h:48,i:"flag",t:"Conversão",d:"Vença as partidas que você estava ganhando.",s:cv?cv+(cv==1?" posição":" posições"):"Analise partidas",lk:!cv})}</div>
  <div class="card tip"><span>💡</span><div><b>Dica do dia</b><p>${tip}</p></div></div>`)}
-function tIco(k){return{book:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13M9 7h6"/></svg>',crown:'<svg viewBox="0 0 24 24"><path d="M4 18h16M5 18l-1-10 5 4 3-7 3 7 5-4-1 10z"/></svg>',grid:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>'}[k]}
 /* ---------- visão do tabuleiro ---------- */
 function tVis(){const S=pzS();TV={fl:S.vf?1:0,n:0,miss:0,end:0,t:null,over:0,flash:null,tg:null,cb:0,start:0};
  tShow(tFrame(`<h2>Visão do tabuleiro</h2><p class="mut">Toque na casa pedida. Você tem 30 segundos. Cada erro custa 2 segundos.</p><div id="tvq" class="tvq">—</div><div class="tbar"><i id="tvt"></i></div><div class="phs tvs"><div><b id="tvn">0</b><span>acertos</span></div><div><b id="tvm">0</b><span>erros</span></div><div><b>${S.vis|0}</b><span>recorde</span></div></div>
@@ -67,7 +92,7 @@ const OPEN=[
  ["Índia do Rei","Pretas","d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6","Deixa o centro para as brancas e ataca depois."],
  ["Escandinava","Pretas","e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5","Desafia o peão do rei logo de cara. Fácil de aprender."],
  ["Defesa Petrov","Pretas","e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7","Contra-ataca em vez de defender. Simétrica e sólida."]];
-function tOpenList(){const S=pzS();tShow(`<div class="ph th" style="--g:#e8b4ff"><div class="phb"><i></i><i></i><i></i></div><div class="phi"><small>Treinar</small><h1>Aberturas</h1><p class="mut">Escolha uma linha. O computador joga o lado adversário e você precisa achar os lances certos.</p></div></div><div class="modes opl">${OPEN.map((o,i)=>{const b=(S.op||{})[o[0]];return`<a class="md" style="--h:${(i*47+20)%360}" href="#train-open-${i}"><i>${pcsIco(o[1]=="Brancas"?"N":"n")}</i><b>${o[0]}${b!=null?(b==0?" ✓":" ·"):""}</b><small>${o[1]} · ${o[2].split(" ").length} lances${b!=null?" · melhor: "+b+" erro(s)":""}</small></a>`}).join("")}</div><p><a class="btn sec sm" href="#train">← Treinar</a></p>`,"openlist")}
+function tOpenList(){const S=pzS();tShow(`<div class="ph th" style="--g:#e8b4ff"><div class="phb"><i></i><i></i><i></i></div><div class="phi"><small>Treinar</small><h1>Aberturas</h1><p class="mut">Escolha uma linha. O computador joga o lado adversário e você precisa achar os lances certos.</p></div></div><div class="modes opl">${OPEN.map((o,i)=>{const b=(S.op||{})[o[0]];return`<a class="md" style="--h:${(i*47+20)%360}" href="#train-open-${i}"><i>${pcsIco(o[1]=="Brancas"?"N":"n")}</i><b>${o[0]}${b!=null?(b==0?" ✓":" ·"):""}</b><small>${o[1]} · ${o[2].split(" ").length} lances${b!=null?" · melhor: "+b+" erro(s)":""}</small></a>`}).join("")}</div>`,"openlist")}
 const pcsIco=p=>`<span class="pcw2">${pcs(p)}</span>`;
 function tOpen(n){const o=OPEN[n];if(!o)return tOpenList();const mv=o[2].split(" ");TO={n,mv,k:0,s:fenS("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"),me:o[1]=="Brancas"?"w":"b",sel:null,lm:null,miss:0,done:0,busy:0,hint:0,hist:[]};
  tShow(tFrame(`<div class="pph"><span class="chip" style="--h:${(n*47+20)%360}">Abertura</span><span class="rt">${o[1]}</span></div><h2>${o[0]}</h2><p class="mut">${o[3]}</p><div class="stp" id="tos"></div><div class="ppm" id="tom">Sua vez. Faça o lance da teoria.</div><div class="mvl" id="tml"></div><div class="ppa"><button class="btn sec sm" id="toh">💡 Dica</button><button class="btn sec sm" id="tor">↻ Reiniciar</button><button class="btn" id="ton">Próxima ➜</button></div>`,"open"));
@@ -93,7 +118,7 @@ const ENDS=[
  ["Duas Torres","O mate da escada: uma torre corta, a outra dá xeque.","4k3/8/8/8/8/8/8/R3K2R w - - 0 1"],
  ["Dois Bispos","Diagonais cruzadas empurram o rei para o canto.","4k3/8/8/8/8/8/8/2B1KB2 w - - 0 1"],
  ["Rei e Peão","Oposição e promoção. Chegue à oitava fileira!","8/8/8/4k3/8/4K3/4P3/8 w - - 0 1"]];
-function tEndList(){const S=pzS();tShow(`<div class="ph th" style="--g:#ffd166"><div class="phb"><i></i><i></i><i></i></div><div class="phi"><small>Treinar</small><h1>Finais</h1><p class="mut">Você tem as brancas e o computador defende. Dê o xeque-mate (ou promova o peão) sem afogar.</p></div></div><div class="modes opl">${ENDS.map((e,i)=>`<a class="md" style="--h:${40+i*55}" href="#train-end-${i}"><i>${pcsIco(["Q","R","R","B","P"][i])}</i><b>${e[0]}${(S.en||{})[e[0]]?" ✓":""}</b><small>${e[1]}</small></a>`).join("")}</div><p><a class="btn sec sm" href="#train">← Treinar</a></p>`,"endlist")}
+function tEndList(){const S=pzS();tShow(`<a class="bk" href="#train">Treinar</a><div class="ph th" style="--g:#ffd166"><div class="phb"><i></i><i></i><i></i></div><div class="phi"><small>Treinar</small><h1>Finais</h1><p class="mut">Você tem as brancas e o computador defende. Dê o xeque-mate (ou promova o peão) sem afogar.</p></div></div><div class="modes opl">${ENDS.map((e,i)=>`<a class="md" style="--h:${40+i*55}" href="#train-end-${i}"><i>${pcsIco(["Q","R","R","B","P"][i])}</i><b>${e[0]}${(S.en||{})[e[0]]?" ✓":""}</b><small>${e[1]}</small></a>`).join("")}</div>`,"endlist")}
 function tEnd(n){const e=ENDS[n];if(!e)return tEndList();TE={n,s:fenS(e[2]),sel:null,lm:null,busy:0,done:0,mv:0,hist:[]};
  tShow(tFrame(`<div class="pph"><span class="chip" style="--h:${40+n*55}">Final</span><span class="rt">♔ Brancas</span></div><h2>${e[0]}</h2><p class="mut">${e[1]}</p><div class="ppm" id="tom">Sua vez.</div><div class="mvl" id="tml"></div><div class="ppa"><button class="btn sec sm" id="tor">↻ Reiniciar</button><button class="btn" id="ton">Próximo final ➜</button></div>`,"end"));
  $("tb").onclick=e=>{const q=e.target.closest(".sq");if(!q||!TE||TE.done||TE.busy)return;eClick(+q.dataset.i)};$("tor").onclick=()=>tEnd(n);$("ton").onclick=()=>location.hash="train-end-"+((n+1)%ENDS.length);eDraw()}

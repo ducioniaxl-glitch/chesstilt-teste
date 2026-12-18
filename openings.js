@@ -42,23 +42,34 @@ document.head.insertAdjacentHTML("beforeend",`<style>.opg{margin:14px 0}.opg h3{
 .ops{display:flex;gap:6px;margin:8px 0}.ops button{flex:1}.ops .on{outline:2px solid var(--green)}.tbw{position:relative}.opar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}</style>`);
 
 const mini=m=>{let s=fenS("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");for(const t of m.split(" ").slice(0,10)){const x=sanMove(s,t);if(!x)break;s=apply(s,x,"q")}
- return `<div class="mini">${[...Array(64).keys()].map(i=>{const q=s.b[i];return `<i class="${(i+(i>>3))%2?"d":"l"}">${q?`<b class="${colOf(q)=="w"?"pw":"pb"}">${GL[q.toUpperCase()]}</b>`:""}</i>`}).join("")}</div>`};
-document.head.insertAdjacentHTML("beforeend",`<style>.mini{display:grid;grid-template-columns:repeat(8,1fr);width:60px;height:60px;font-size:8px;border-radius:8px;overflow:hidden;flex:none}.mini i{display:flex;align-items:center;justify-content:center}.mini i.l{background:#e8ebef}.mini i.d{background:#4a6f94}.mini b{font-weight:400}
-.crow{display:flex;align-items:center;gap:14px;width:100%;padding:12px 4px;background:none;border:0;border-bottom:1px solid #ffffff14;color:var(--text);text-align:left;font:inherit;cursor:pointer;text-decoration:none}.crow b.t{display:block;font-size:17px}.crow small{color:var(--mut)}.crow .go{margin-left:auto;color:var(--mut)}.crow.due .go{color:#ffd166}</style>`);
-window.tOpenList=function(f){f=typeof f=="string"?f:"T";TO=null;const d=L.findIndex(due),rv=pzS().rv||{},ok=L.filter(l=>rv[l.k]&&rv[l.k].lv>0).length,
- gs=[...new Set(L.map(l=>l.g))].filter(g=>f=="T"||L.find(l=>l.g==g).c==(f=="B"?"Brancas":"Pretas"));
- tShow(`<h1>Aberturas</h1><p class="mut">${ok} de ${L.length} linhas dominadas</p>
- <div class="ops">${[["T","Todas"],["B","Brancas"],["P","Pretas"]].map(([k,n])=>`<button class="btn sec sm ${k==f?"on":""}" data-f="${k}">${n}</button>`).join("")}</div>
- <div class="ops" style="flex-wrap:wrap"><button class="btn sm" data-m="exp">🧭 Explorador</button><button class="btn sm" data-m="duel:B">⚔️ Duelo (brancas)</button><button class="btn sm" data-m="duel:P">⚔️ Duelo (pretas)</button><button class="btn sm" data-m="quiz">❓ Adivinhe</button></div>
- ${d<0?"":`<a class="crow due" href="#train-open-${d}"><span style="font-size:34px">📖</span><span><b class="t">Para revisar</b><small>${L.filter(due).length} linhas</small></span><span class="go">›</span></a>`}
- <input id="opq" placeholder="Buscar curso…" style="width:100%;padding:10px;margin:8px 0">
- <div id="opl">${gs.map(g=>{const ls=L.filter(l=>l.g==g),n=ls.filter(l=>rv[l.k]&&rv[l.k].lv>0).length;return `<button class="crow" data-g="${g}" data-n="${g.toLowerCase()}">${mini(ls[0].m)}<span><b class="t">${g}</b><small>${ls[0].c} · ${ls.length} linhas${n?" · "+n+" dominadas":""}</small></span><span class="go">›</span></button>`}).join("")}</div>
- <p><a class="btn sec sm" href="#train">← Treinar</a></p>`,"openlist");
+ return `<div class="mb">${[...Array(64).keys()].map(i=>{const q=s.b[i];return `<div class="sq ${(i+(i>>3))%2?"d":"l"}">${q?pcs(q):""}</div>`}).join("")}</div>`};
+document.head.insertAdjacentHTML("beforeend",`<style>.crow{display:flex;align-items:center;gap:14px;width:100%;padding:12px 4px;background:none;border:0;border-bottom:1px solid #ffffff14;color:var(--text);text-align:left;font:inherit;cursor:pointer;text-decoration:none}.crow b.t{display:block;font-size:17px}.crow small{color:var(--mut)}.crow .go{margin-left:auto;color:var(--mut)}.crow.due .go{color:#ffd166}</style>`);
+const colChip=c=>`<span class="cc ${c=="Brancas"?"w":"b"}">${c=="Brancas"?"♔ Brancas":"♚ Pretas"}</span>`;
+window.tOpenList=function(f){f=typeof f=="string"?f:"T";TO=null;const rv=pzS().rv||{},dueN=L.filter(due).length,d=L.findIndex(due),ok=L.filter(l=>rv[l.k]&&rv[l.k].lv>0).length,
+ gs=[...new Set(L.map(l=>l.g))].filter(g=>f=="T"||L.find(l=>l.g==g).c==(f=="B"?"Brancas":"Pretas")),
+ mode=(m,h,i,tt,s)=>`<button class="md" style="--h:${h}" data-m="${m}"><i>${TI[i]}</i><b>${tt}</b><small>${s}</small></button>`;
+ tShow(`<a class="bk" href="#train">Treinar</a>
+ <div class="ph th" style="--g:#e8b4ff"><div class="phb"><i></i><i></i><i></i></div><div class="phi"><small>Treinar</small><h1>Aberturas</h1><p class="mut">Assista à linha, repita com a ajuda da seta e depois jogue de memória. A revisão espaçada traz de volta o que você esqueceu.</p></div>
+  <div class="phs"><div><b>${ok}</b><span>de ${L.length} linhas dominadas</span></div><div><b>${dueN}</b><span>para revisar hoje</span></div><div><b>${[...new Set(L.map(l=>l.g))].length}</b><span>repertórios</span></div></div></div>
+ ${d<0?"":`<div class="modes" style="margin-top:14px"><a class="md duec wide2" style="--h:45" href="#train-open-${d}"><i>${TI.book}</i><div><b>Revisão de hoje</b><small>${dueN} ${dueN==1?"linha esperando":"linhas esperando"} por você. Leva poucos minutos.</small></div><span class="mst">Começar ›</span></a></div>`}
+ <h3 class="sec">Modos de treino</h3>
+ <div class="modes mm4">${mode("exp",200,"compass","Explorador","Navegue pelo livro lance a lance.")}${mode("duel:B",25,"duel","Duelo · brancas","Quantos lances de teoria você aguenta?")}${mode("duel:P",270,"duel","Duelo · pretas","O mesmo desafio com as pretas.")}${mode("quiz",330,"ask","Que abertura é essa?","Veja os lances e adivinhe o nome.")}</div>
+ <h3 class="sec">Repertórios</h3>
+ <div class="seg" id="opf" style="max-width:420px;margin-bottom:12px">${[["T","Todos"],["B","♔ Brancas"],["P","♚ Pretas"]].map(([k,n])=>`<button class="${k==f?"on":""}" data-f="${k}">${n}</button>`).join("")}</div>
+ <label class="sch">${TI.search}<input id="opq" placeholder="Buscar repertório…" autocomplete="off"></label>
+ <div class="ocg" id="opl">${gs.map((g,n)=>{const ls=L.filter(l=>l.g==g),m=ls.filter(l=>rv[l.k]&&rv[l.k].lv>0).length,dn=ls.filter(due).length;return `<button class="oc${dn?" due":""}" style="animation-delay:${Math.min(n*30,420)}ms" data-g="${g}" data-n="${g.toLowerCase()}">${mini(ls[0].m)}<span class="oci"><b>${g}</b><span class="ocm">${colChip(ls[0].c)}<small>${ls.length} ${ls.length==1?"linha":"linhas"}</small></span><span class="prg"><i style="width:${m/ls.length*100}%"></i></span><small class="ocp">${dn?`<em>${dn} para revisar</em>`:m?m+" de "+ls.length+" dominadas":"Ainda não começou"}</small></span></button>`}).join("")}</div>
+ <p class="mut ocn" id="opn" style="display:none">Nenhum repertório encontrado.</p>`,"openlist");
  document.querySelectorAll("[data-f]").forEach(e=>e.onclick=()=>tOpenList(e.dataset.f));
  document.querySelectorAll("[data-g]").forEach(e=>e.onclick=()=>tCurso(e.dataset.g));
  document.querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>tModo(...e.dataset.m.split(":")));
- $("opq").oninput=e=>document.querySelectorAll("#opl .crow").forEach(r=>r.style.display=r.dataset.n.includes(e.target.value.toLowerCase())?"":"none")};
-window.tCurso=function(g){TO=null;tShow(`<h1>${g}</h1><p class="mut">${L.find(l=>l.g==g).plan}</p>`+L.map((l,i)=>l.g!=g?"":`<a class="crow ${due(l)?"due":""}" href="#train-open-${i}"><span><b class="t">${l.v}</b><small>${l.c} · ${tag(l)}</small></span><span class="go">›</span></a>`).join("")+`<p><button class="btn sec sm" id="cv">← Aberturas</button></p>`,"openlist");$("cv").onclick=()=>tOpenList()};
+ $("opq").oninput=e=>{let n=0;document.querySelectorAll("#opl .oc").forEach(r=>{const v=r.dataset.n.includes(e.target.value.toLowerCase().trim());r.style.display=v?"":"none";if(v)n++});$("opn").style.display=n?"none":""}};
+window.tCurso=function(g){TO=null;const ls=L.map((l,i)=>[l,i]).filter(([l])=>l.g==g),rv=pzS().rv||{},m=ls.filter(([l])=>rv[l.k]&&rv[l.k].lv>0).length,hue=(ls[0][1]*47+20)%360;
+ tShow(`<button class="bk" id="cv">Aberturas</button>
+ <div class="ph th" style="--g:hsl(${hue} 80% 70%)"><div class="phb"><i></i><i></i><i></i></div><div class="phi"><small>Repertório · ${ls[0][0].c}</small><h1>${g}</h1><p class="mut">${ls[0][0].plan}</p></div>
+  <div class="phs"><div><b>${m}/${ls.length}</b><span>linhas dominadas</span></div><div><b>${ls.filter(([l])=>due(l)).length}</b><span>para revisar</span></div></div></div>
+ <h3 class="sec">Escolha uma linha</h3>
+ <div class="vrl">${ls.map(([l,i],n)=>{const r=rv[l.k],lv=r?r.lv:0,dd=due(l);return `<a class="vr${dd?" due":""}${lv>=5?" max":""}" style="animation-delay:${n*45}ms" href="#train-open-${i}"><span class="vn">${n+1}</span><span class="vi"><b>${l.v}</b><small>${colChip(l.c)} <span class="vt">${tag(l)}</span></small></span><span class="pips" title="Domínio ${lv}/5">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span><span class="go">›</span></a>`}).join("")}</div>`,"openlist");
+ $("cv").onclick=()=>tOpenList()};
 
 const start=()=>fenS("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
 window.tOpen=function(n){const l=L[n];if(!l)return tOpenList();

@@ -46,7 +46,7 @@ const dailyDone=()=>pzS().dy.last==todayK()&&pzS().dy.ok;
 /* ---------- esqueleto ---------- */
 let pp=null,ppTm=null,run=null;
 function pzBuild(){const v=$("v-puz");if(v._b)return;v._b=1;
- v.innerHTML=`<div id="pz-hub"></div><div id="pz-map"></div><div id="pz-play"><div class="pp"><div class="ppl"><div id="pphd"></div><div id="ppw"><div id="ppb"></div><div id="ppov"></div></div></div><div class="ppr"><div class="card" id="ppc"></div></div></div></div>`;
+ v.innerHTML=`<div id="pz-hub"></div><div id="pz-map"></div><div id="pz-play"><div class="ppbar"><a class="bk" id="ppx" href="#puz">Puzzles</a></div><div class="pp"><div class="ppl"><div id="pphd"></div><div id="ppw"><div id="ppb"></div><div id="ppov"></div></div></div><div class="ppr"><div class="card" id="ppc"></div></div></div></div>`;
  $("ppb").onclick=ppClick;
  $("ppc").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;({hint:ppHint,sol:ppSol,redo:ppRedo,next:ppNext,back:ppBack}[b.dataset.a]||(()=>0))()};
  $("pz-hub").onpointermove=e=>{const c=e.target.closest(".tc");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*10+"deg");c.style.setProperty("--rx",-((e.clientY-r.top)/r.height-.5)*10+"deg");c.style.setProperty("--mx",(e.clientX-r.left)/r.width*100+"%");c.style.setProperty("--my",(e.clientY-r.top)/r.height*100+"%")};
@@ -92,12 +92,13 @@ function ico(k){return{cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18
 /* ---------- mapa de um tema (100 puzzles) ---------- */
 function pzMap(th){const t=THM[th];if(!t)return pzHub();pzShow("map");const S=pzS(),d=S.d[th]||{},A=pzA(th),done=thDone(th),box=$("pz-map");
  let nx=A.findIndex((p,i)=>!(d[i]>0));if(nx<0)nx=0;
- box.innerHTML=`<div class="pmh" style="--h:${t[4]}"><a class="btn sec sm" href="#puz">← Temas</a><div class="pmt"><h1>${t[1]}</h1><p>${t[2]}</p></div><div class="pmr">${ring(A.length?done/A.length:0,`hsl(${t[4]} 80% 62%)`,86)}<b>${done}</b><small>/${A.length}</small></div></div>
+ box.innerHTML=`<div class="pmh" style="--h:${t[4]}"><a class="bk" href="#puz">Temas</a><div class="pmt"><h1>${t[1]}</h1><p>${t[2]}</p></div><div class="pmr">${ring(A.length?done/A.length:0,`hsl(${t[4]} 80% 62%)`,86)}<b>${done}</b><small>/${A.length}</small></div></div>
   <div class="card pmc"><div class="pmx"><div class="lg"><span><i class="s1"></i>Resolvido de 1ª</span><span><i class="s2"></i>Com erros</span><span><i class="s0"></i>Não resolvido</span><span><i></i>Novo</span></div><a class="btn" href="#puz-p-${th}-${nx}">${done?"Continuar":"Começar"} · #${nx+1}</a></div><div class="pmg" id="pmg"></div>
   <p class="mut pmn">Os puzzles ficam mais difíceis conforme o número. Cada cor do quadrado mostra a dificuldade.</p></div>`;
  const g=$("pmg");A.forEach((p,i)=>{const a=E("a","pt"+(d[i]!=null?" s"+d[i]:""));a.href="#puz-p-"+th+"-"+i;a.style.setProperty("--c",`hsl(${Math.max(0,150-(p[2]-400)/1900*150)} 70% 55%)`);a.title="Puzzle "+(i+1)+" · rating "+p[2];a.style.animationDelay=Math.min(i*8,500)+"ms";a.append(E("b","",i+1),E("small","",p[2]));g.append(a)})}
 /* ---------- jogador de puzzles ---------- */
-function ppOpen(ctx,q){const s=fenS(q.fen);pp={ctx,q,s,c:s.t,line:()=>q.line,k:0,sel:null,fail:0,hint:0,done:0,busy:0,lm:null,msg:"",res:null};pzShow("play");$("v-puz").dataset.m=ctx.mode;ppDraw(true);snd("start")}
+function ppOpen(ctx,q){const s=fenS(q.fen);pp={ctx,q,s,c:s.t,line:()=>q.line,k:0,sel:null,fail:0,hint:0,done:0,busy:0,lm:null,msg:"",res:null};pzShow("play");$("v-puz").dataset.m=ctx.mode;pzExit(ctx.mode=="tema"?"#puz-t-"+q.th:"#puz",run?"Sair":ctx.mode=="tema"?"Todos os puzzles":"Puzzles");ppDraw(true);snd("start")}
+function pzExit(h,l){const x=$("ppx");if(x){x.setAttribute("href",h);x.textContent=l}}
 function ppDraw(first){if(!pp)return;const s=pp.s,fl=pp.c=="b",ms=pp.sel!=null?legal(s).filter(m=>m.from==pp.sel):[],cells=[],ex=pp.line()[pp.k]||"";
  for(let k=0;k<64;k++){const i=fl?63-k:k,p=s.b[i];let cl="sq "+(((i>>3)+(i&7))%2?"d":"l");if(i==pp.sel)cl+=" sel";if(pp.lm&&pp.lm.includes(i))cl+=" lm";if(ms.some(m=>m.to==i))cl+=p?" cap":" mv";
   if(pp.hint&&!pp.done&&ex&&(i==sqi(ex.slice(0,2))||(pp.hint>1&&i==sqi(ex.slice(2,4)))))cl+=" hnt";
@@ -110,7 +111,7 @@ function ppPanel(){const q=pp.q,t=THM[q.th],ctx=pp.ctx,c=$("ppc"),side=pp.c=="w"
  let h=`<div class="pph"><span class="chip" style="--h:${hid?220:t[4]}">${hid?"Tema escondido":t[1]}</span><span class="rt">★ ${q.r}</span>${mode=="tema"?`<span class="mut">#${q.i+1}/${pzA(q.th).length}</span>`:""}</div>
   <div class="ppt"><i class="sd ${pp.c}"></i><div><b>${side} jogam</b><small>${goal}</small></div></div>`;
  if(n>1&&!pp.done)h+=`<div class="stp">${Array.from({length:n},(_,i)=>`<i class="${i<Math.floor(pp.k/2)?"f":i==Math.floor(pp.k/2)?"c":""}"></i>`).join("")}</div>`;
- h+=`<div class="ppm ${pp.done&&!pp.fail?"ok":pp.msgc||""}" id="ppm">${pp.msg||"Sua vez. Toque na peça e depois na casa de destino."}</div>`;
+ h+=`<div class="ppm ${pp.done&&!pp.fail?"ok":pp.msgc||""}" id="ppm">${pp.msg||"Sua vez. Arraste a peça (ou toque nela e na casa de destino)."}</div>`;
  if(run){h+=`<div class="ppa">${pp.done&&!pp.runEnd?"":""}<button class="btn sec sm" data-a="back">Sair</button></div>`}
  else{h+=`<div class="ppa">${pp.done?"":`<button class="btn sec sm" data-a="hint">💡 Dica</button><button class="btn sec sm" data-a="sol">👁 Solução</button>`}<button class="btn sec sm" data-a="redo">↻ Reiniciar</button><button class="btn" data-a="next">${pp.done?"Próximo puzzle ➜":"Pular ➜"}</button></div>`;
   if(pp.done)h+=`<div class="ppx" style="--h:${t[4]}"><b>${t[1]}</b><p>${t[5]}</p></div>`;
@@ -152,7 +153,7 @@ function pzAdapt(prev){const S=pzS(),all=[];for(const t of ALLT)pzA(t[0]).forEac
  all.sort((a,b)=>a[0]-b[0]);return all.length?pzGet(all[0][1],all[0][2]):null}
 function burst(el){const f=E("div","cfx");for(let i=0;i<26;i++){const p=E("i"),a=Math.random()*6.283,r=60+Math.random()*130;p.style.cssText=`--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-40}px;--c:hsl(${Math.random()*360} 85% 62%);--d:${.6+Math.random()*.5}s`;f.append(p)}el.append(f);setTimeout(()=>f.remove(),1300)}
 /* ---------- corrida e sobrevivência ---------- */
-function runIntro(kind,min){pzShow("play");$("v-puz").dataset.m=kind;const ov=$("ppov");pp={ctx:{mode:kind},q:{th:"mate1",i:0,fen:"4k3/8/8/8/8/8/8/4K3 w - - 0 1",line:["e1e2"],r:0,m:0},s:fenS("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1"),c:"w",k:0,done:1,sel:null,lm:null,msg:"",line:()=>[]};
+function runIntro(kind,min){pzShow("play");pzExit("#puz","Puzzles");$("v-puz").dataset.m=kind;const ov=$("ppov");pp={ctx:{mode:kind},q:{th:"mate1",i:0,fen:"4k3/8/8/8/8/8/8/4K3 w - - 0 1",line:["e1e2"],r:0,m:0},s:fenS("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1"),c:"w",k:0,done:1,sel:null,lm:null,msg:"",line:()=>[]};
  run=null;paintStatic();$("pphd").innerHTML="";const S=pzS(),best=kind=="rush"?S.rush[min]:S.sv;
  $("ppc").innerHTML=`<div class="pph"><span class="chip" style="--h:${kind=="rush"?48:350}">${kind=="rush"?"Corrida":"Sobrevivência"}</span></div><p class="mut" style="margin:10px 0">${kind=="rush"?"Resolva o máximo de puzzles em "+min+" minutos. Três erros encerram a corrida. Os puzzles ficam mais difíceis a cada acerto.":"Resolva puzzles cada vez mais difíceis. Você tem 3 vidas e não há limite de tempo."}</p><div class="ppx"><b>Seu recorde: ${best}</b></div><a class="ppb2" href="#puz">← Menu de puzzles</a>`;
  ov.innerHTML=`<div class="rdy"><b>${kind=="rush"?"⚡ Corrida de "+min+" min":"❤️ Sobrevivência"}</b><span>${kind=="rush"?"3 erros e acabou":"3 vidas"}</span><button class="btn">Começar</button></div>`;ov.style.display="grid";ov.querySelector("button").onclick=()=>{ov.style.display="none";runStart(kind,min)}}

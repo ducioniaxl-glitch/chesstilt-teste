@@ -1,10 +1,8 @@
 // Sparring, Escudo anti-capivarada e cartões novos do menu Treinar
 (function(){
 const sorteia=a=>a[Math.random()*a.length|0],start=()=>fenS("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKB1R w KQkq - 0 1".replace("RNBQKB1R","RNBQKBNR"));
-document.head.insertAdjacentHTML("beforeend",`<style>.rcg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.rc{position:relative;text-align:left;background:#262421;color:var(--text);border:0;border-bottom:5px solid #111;border-radius:16px;padding:16px;font:inherit;cursor:pointer;min-height:150px}.rc i{font-size:38px;font-style:normal}.rc b{display:block;font-size:18px;margin:8px 0 4px}.rc small{color:var(--mut)}.rc.lk{opacity:.75}.rc em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#fbbf24;color:#111;font-style:normal;font-weight:700;padding:4px 12px;border-radius:10px;font-size:13px;white-space:nowrap}</style>`);
 const hub=window.tHub;
-window.tHub=function(){hub();const S=pzS(),bd=S.bd||[],cv=bd.filter(x=>x.w>=70).length,n=Object.keys(S.sp||{}).length,card=(id,ic,t,d,st,lk)=>`<button class="rc ${lk?"lk":""}" data-r="${id}">${lk?"<em>🔒 Bloqueado</em>":""}<i>${ic}</i><b>${t}</b><small>${d}</small>${st?`<br><small>${st}</small>`:""}</button>`;
- $("v-train").querySelector(".th").insertAdjacentHTML("afterend",`<div class="rcg">${card("sp","🤖","Sparring","Suba uma escada de rivais",n?n+" de 5 vencidos":"Não começou")}${card("sh","🛡️","Escudo anti-capivarada","Pare de errar em partidas reais",S.sh?"Recorde: "+S.sh:"")}${card("bt","♟️","Treino de erros","Nunca repita seus próprios erros",bd.length?bd.length+(bd.length==1?" erro seu":" erros seus"):"Analise partidas para liberar",!bd.length)}${card("ct","👑","Conversão","Vença as partidas que você estava ganhando",cv?cv+(cv==1?" posição":" posições"):"Analise partidas para liberar",!cv)}</div>`);
+window.tHub=function(){hub();
  $("v-train").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>({sp:sparring,sh:escudo,bt:()=>treino("bt"),ct:()=>treino("ct")})[b.dataset.r]())};
 const um=(s,u)=>legal(s).find(x=>uci(x).slice(0,4)==u.slice(0,4)),GAPD=[1,3,7,14],DIA=864e5;
 const af=window.anFinish;window.anFinish=function(){af.apply(this,arguments);try{colher()}catch(e){}};
@@ -15,7 +13,8 @@ function colher(){const mc=an.g.white==me.id?"w":an.g.black==me.id?"b":null;if(!
 /* ---------- Treino de erros e Conversão: refazer os seus próprios erros ---------- */
 function treino(modo){const x={};TO=x;const todos=(pzS().bd||[]).filter(e=>modo=="bt"||e.w>=70);
  const T=modo=="bt"?["Treino de erros","Vamos refazer os momentos em que você errou."]:["Conversão","Posições em que você estava ganhando e deixou escapar."];
- if(!todos.length){tShow(`<h1>${T[0]}</h1><p class="mut">Ainda não há posições suas. Abra uma partida em <a href="#games">Partidas</a> e toque em Analisar: os seus erros aparecem aqui sozinhos.</p><p><button class="btn sec sm" id="tvv">← Treinar</button></p>`,"openlist");return $("tvv").onclick=()=>tHub()}
+ if(!todos.length){tShow(`<a class="bk" href="#train">Treinar</a><div class="ph th" style="--g:${modo=="bt"?"#ff7aa2":"#ffd166"}"><div class="phb"><i></i><i></i><i></i></div><div class="phi"><small>Treinar</small><h1>${T[0]}</h1><p class="mut">${T[1]}</p></div></div>
+  <div class="card emp"><div class="eic">${TI[modo=="bt"?"redo":"flag"]}</div><b>Nada por aqui ainda</b><p class="mut">Abra uma partida em <a href="#games">Partidas</a> e toque em <b>Analisar</b>. Os seus erros aparecem aqui sozinhos.</p><a class="btn" href="#games">Ver minhas partidas</a></div>`,"openlist");return}
  tShow(tFrame(`<h2>${T[0]}</h2><p class="mut">${T[1]}</p><div class="ppm" id="tom"></div><div class="ppa"><button class="btn sec sm" id="tdi">Dica</button><button class="btn sm" id="tnx" style="display:none">Próxima</button><button class="btn sec sm" id="tvv">Voltar</button></div>`,"open"));
  let it,s,sel,err,fim,flip;const say=(t,c,v)=>{$("tom").textContent=t;$("tom").className="ppm "+(c||"");if(v)falar(t,c=="bad"?"bravo":"feliz",$("tc"))},draw=(cls,lm,st)=>tDraw($("tb"),st||s,{flip,sel,lm,cls:cls||{}});
  function novo(){const ag=Date.now();it=todos.filter(e=>e.d<=ag).sort(()=>Math.random()-.5)[0]||todos.sort((a,b)=>a.d-b.d)[0];s=fenS(it.f);flip=s.t=="b";sel=null;err=0;fim=0;$("tnx").style.display="none";
@@ -31,8 +30,10 @@ function treino(modo){const x={};TO=x;const todos=(pzS().bd||[]).filter(e=>modo=
  novo()}
 
 /* ---------- Sparring: escada de rivais ---------- */
-function sparring(){TO=null;const S=pzS(),w=S.sp||{};
- tShow(`<h1>Sparring</h1><p class="mut">Vença cada rival para liberar o próximo.</p>`+BOTS.map((b,i)=>{const lk=i>0&&!w[i],ok=w[i+1];return `<button class="crow" ${lk?"disabled style='opacity:.5'":""} data-l="${i+1}"><span style="font-size:36px">${b[2]}</span><span><b class="t">${b[0]}</b><small>Nível ${b[1]} · ${ok?"✅ vencido":lk?"🔒 bloqueado":"▶ jogar"}</small></span><span class="go">›</span></button>`}).join("")+`<p><a class="btn sec sm" href="#train">← Treinar</a></p>`,"openlist");
+function sparring(){TO=null;const S=pzS(),w=S.sp||{},n=Object.keys(w).length;
+ tShow(`<a class="bk" href="#train">Treinar</a><div class="ph th" style="--g:#ff8a65"><div class="phb"><i></i><i></i><i></i></div><div class="phi"><small>Treinar</small><h1>Sparring</h1><p class="mut">Cinco rivais, cada um mais forte que o anterior. Vença um para liberar o próximo e ganhe 10 de XP na primeira vitória.</p></div>
+  <div class="phs"><div><b>${n}/${BOTS.length}</b><span>rivais vencidos</span></div></div></div>
+ <h3 class="sec">A escada</h3><div class="ladder">`+BOTS.map((b,i)=>{const lk=i>0&&!w[i],ok=w[i+1];return `<button class="lad${lk?" lk":ok?" won":""}" style="animation-delay:${i*60}ms" ${lk?"disabled":""} data-l="${i+1}"><span class="lstep">${i+1}</span><span class="lav">${b[2]}</span><span class="lin"><b>${b[0]}</b><small>${b[1]} de rating</small></span><span class="lst">${ok?"✓ Vencido":lk?TI.lock:"Jogar ›"}</span></button>`}).join("")+`</div>`,"openlist");
  document.querySelectorAll("#v-train [data-l]").forEach(b=>b.onclick=()=>{if(!b.disabled)startBot(+b.dataset.l)})}
 const be=window.bgEnd;if(be)window.bgEnd=function(g,r){be.apply(this,arguments);try{if(g&&g.local&&g.bot&&!g.chx&&r==(g.white==me.id?"w":"b")){const S=pzS();S.sp=S.sp||{};if(!S.sp[g.bot]){S.sp[g.bot]=1;S.xp+=10;pzW()}}}catch(e){}};
 /* ---------- Escudo: qual lance NÃO deixa uma peça pendurada? ---------- */
