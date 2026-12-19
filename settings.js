@@ -1,5 +1,5 @@
 // Configuracoes: temas, estilos de peca e sons
-const TH=[["Cianotipo","#dbe8ff","#3e6fc2"],["Madeira","#f0d9b5","#b58863"],["Papel","#f2f2ec","#8d9aa8"],["Grafite","#d8d8d8","#5d6670"],["Verde","#eeeed2","#769656"],["Laranja","#ffe9d2","#e08a3c"]];
+const TH=[["Grafite","#e4e6ea","#6d7a8c"],["Madeira","#f0d9b5","#b58863"],["Ardósia","#d5d8de","#4a5563"],["Mármore","#f3f3f1","#a2a6ad"],["Verde","#eeeed2","#769656"],["Azul","#dee3e6","#8ca2ad"]];
 TH.push(...SEAS.map(s=>s.th));const themeOk=i=>i<6||(ST.un||[]).includes(SEAS[i-6].id);
 const PSN=["Clássico","Diagrama","Relevo","Neon","Aura"],TG=[["snd","Sons"],["pre","Premove (jogar na vez do adversário)"],["hint","Mostrar lances possíveis"],["lm","Destacar o último lance"],["crd","Coordenadas no tabuleiro"],["anim","Animação das peças"]];
 let ST={snd:1,pre:1,hint:1,lm:1,crd:1,anim:1,th:0,ps:4,v:2};
